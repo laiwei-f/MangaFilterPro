@@ -1,0 +1,81 @@
+name: Windows portable EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '*.css'
+      - '*.js'
+      - 'assets/**'
+      - 'src-tauri/**'
+      - '.github/workflows/windows.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-portable-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Select stable Rust for Windows x64
+        run: rustup default stable-x86_64-pc-windows-msvc
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            src-tauri/target/release/deps
+            src-tauri/target/release/build
+            src-tauri/target/release/.fingerprint
+          key: mfp-windows-x64-${{ hashFiles('src-tauri/Cargo.*') }}
+          restore-keys: mfp-windows-x64-
+      - name: Compile the standalone Tauri executable
+        working-directory: src-tauri
+        run: cargo build --release
+      - name: Prepare portable download
+        run: |
+          New-Item -ItemType Directory -Path portable
+          Copy-Item src-tauri/target/release/MangaFilterPro.exe portable/
+          $hash = (Get-FileHash portable/MangaFilterPro.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  MangaFilterPro.exe" | Set-Content portable/MangaFilterPro.exe.sha256 -Encoding ascii
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MangaFilterPro-Windows-x64
+          path: portable/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Cargo-lock
+          path: src-tauri/Cargo.lock
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: MangaFilterPro-Windows-x64
+      - name: Publish verified binaries to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check MangaFilterPro.exe.sha256
+          gh release create "windows-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "MangaFilterPro · Windows x64 #${GITHUB_RUN_NUMBER}" \
+            --notes '下载 MangaFilterPro.exe 到可写文件夹，双击启动。需要 Microsoft Edge WebView2。更新时保留同目录下的 MangaFilterPro.Data 文件夹。' \
+            MangaFilterPro.exe MangaFilterPro.exe.sha256
