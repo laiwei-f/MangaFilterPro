@@ -1,6 +1,20 @@
 # MangaFilterPro 本地漫画阅读器
 
-解压整个文件夹，用 Chrome 或 Edge 双击打开 `index.html`。文件都在本地，无需联网。请固定使用同一个浏览器、用户配置和入口。开发工具内的临时预览地址会变化，适合查看界面，长期阅读请直接打开本地文件。
+## Windows 绿色版
+
+**[下载 MangaFilterPro.exe（Windows x64）](https://github.com/laiwei-f/MangaFilterPro/releases/latest/download/MangaFilterPro.exe)** · [所有版本与 SHA-256 校验文件](https://github.com/laiwei-f/MangaFilterPro/releases)
+
+将 EXE 放进有写入权限的独立文件夹，双击运行。界面、解压组件和示例资源均已内嵌，可离线使用。需要 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)，通常已随 Windows 安装。
+
+- 首次启动时，阅读器会在 EXE 旁创建 `MangaFilterPro.Data` 文件夹，保存漫画副本、阅读进度、标签和设置。请给该目录预留足够的磁盘空间。
+- 更新时先退出阅读器，再替换 EXE。备份或移动时先退出，再将 EXE 和整个数据目录一起复制。请勿上传个人数据目录。
+- 网页版可用 Chrome 或 Edge 打开源码中的 `index.html`。网页版与桌面版各自保存书库和阅读记录。
+
+## 云端编译
+
+在 [GitHub Actions](https://github.com/laiwei-f/MangaFilterPro/actions/workflows/windows.yml) 打开 **Windows portable EXE**，选择 **Run workflow** 和 `main`。向 `main` 推送前端、资源、Tauri 工程或工作流变更也会触发编译。编译成功后可从该次运行的 `MangaFilterPro-Windows-x64` 下载归档，`main` 构建还会把 EXE 和校验文件发布到 Releases。
+
+如需在 Windows 本地构建，安装 Rust 的 MSVC 工具链和 Visual Studio C++ 生成工具，在 `src-tauri` 目录执行 `cargo build --release`。输出文件位于 `src-tauri/target/release/MangaFilterPro.exe`。
 
 ## 添加漫画
 

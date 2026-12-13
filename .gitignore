@@ -1,0 +1,5 @@
+/src-tauri/target/
+MangaFilterPro.Data/
+*.exe
+*.exe.WebView2/
+*.pdb
