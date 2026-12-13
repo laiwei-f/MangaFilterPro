@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>MangaFilterPro · 本地漫画阅读器</title>
+  <link rel="icon" href="assets/avatar.webp">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="assets/fflate.js"></script>
+  <script defer src="assets/covers.js"></script>
+  <script defer src="library.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="manage.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <div id="library">
+    <header>
+      <div class="brand"><img src="assets/avatar.webp" alt=""><div><h1>MangaFilterPro</h1><small>本地漫画阅读器 &amp; 多标签筛选</small></div></div>
+      <nav><button data-action="gallery" class="current">本地漫画画廊</button><button data-action="matrix"><i data-icon="filter"></i>标签矩阵</button></nav>
+      <div class="row imports">
+        <button data-action="folder" title="每个含图片的子文件夹各导入为一本，也会导入压缩包"><i data-icon="folderPlus"></i>导入文件夹</button>
+        <button data-action="single" title="把整个文件夹及子目录中的图片合并成一本"><i data-icon="folder"></i>添加文件夹为卡片</button>
+        <button data-action="files" title="支持 ZIP、CBZ 或多张图片"><i data-icon="archive"></i>导入压缩包</button>
+      </div>
+      <div class="row appearance"><button class="plain" id="theme" data-action="theme"></button><button class="primary" data-action="filter"><i data-icon="filter"></i>组合筛选器 ( <b id="filterCount">0</b> )</button></div>
+    </header>
+    <main>
+      <section class="panel row libraries">
+        <span class="row caption"><i data-icon="libs"></i>画廊库:</span><div class="row" id="groups"></div>
+        <button data-action="newGroup" class="dashed"><i data-icon="plus"></i>新建画廊库</button>
+        <button data-action="local" class="push"><i data-icon="eyeOff"></i>仅看本地导入</button><span id="summary"></span>
+      </section>
+      <section class="row recommendations">
+        <button id="moreTools" data-action="moreTools" aria-expanded="false"><i data-icon="sliders"></i>筛选与管理</button>
+        <strong class="row"><i data-icon="sparkle"></i>常用组合推荐:</strong><div id="presets" class="row"></div>
+        <label class="row search push"><i data-icon="search"></i><input type="search" id="query" placeholder="搜索漫画标题、画师、关键词..." aria-label="搜索漫画标题、画师、关键词"></label>
+      </section>
+      <section class="panel filters">
+        <div class="row wrap">
+          <div class="segments" id="logic"><button data-action="logic" data-value="and">AND 且 (全部包含)</button><button data-action="logic" data-value="or">OR 或 (满足其一)</button></div>
+          <label class="row select"><i data-icon="user"></i><select id="author" aria-label="作者"></select><i data-icon="down"></i></label>
+          <div class="segments" id="statuses"></div><span id="result" aria-live="polite"></span>
+          <div class="row push"><button data-action="syntax"><i data-icon="command"></i>检索语法</button><button class="outlined" data-action="tags"><i data-icon="plus"></i>添加/管理标签</button></div>
+        </div>
+        <div id="filterSummary" class="row wrap"></div>
+      </section>
+      <section class="panel row wrap tools">
+        <div class="row" id="sort"></div>
+        <label class="row push resize"><i data-icon="sliders"></i>卡片尺寸<input id="size" type="range" min="140" max="400" step="10" aria-label="卡片尺寸"><output for="size" id="px"></output></label>
+        <button data-action="batch"><i data-icon="batch"></i>批量管理</button>
+        <button data-action="export" class="green"><i data-icon="download"></i>导出 JSON 和封面</button>
+        <button data-action="clear" class="red"><i data-icon="trash"></i>清空数据</button>
+        <div class="segments"><button data-action="grid" title="网格视图" data-icon="grid"></button><button data-action="list" title="列表视图" data-icon="list"></button></div>
+      </section>
+      <section class="panel row wrap" id="batchBar" hidden></section>
+      <section id="shelf" aria-label="漫画画廊"></section>
+    </main>
+  </div>
+  <section id="reader" hidden aria-label="漫画阅读">
+    <div class="readTop row">
+      <button data-action="back" title="返回画廊 (Esc)" data-icon="back"></button>
+      <strong id="readerName"></strong><small id="edition"></small>
+      <button data-action="thumbs" data-icon="grid" title="页面目录"></button>
+      <button data-action="mark" title="添加书签 (B)" data-icon="bookmark"></button>
+      <button data-action="prefs" data-icon="sliders" title="阅读设置"></button>
+      <button data-action="full" data-icon="full" title="全屏 (F)"></button>
+    </div>
+    <div id="stage" tabindex="0"><div id="pages"></div></div>
+    <div class="readBottom row">
+      <button data-action="prev" data-icon="left" title="上一页"></button>
+      <input type="range" min="1" max="1" id="seek" aria-label="阅读进度">
+      <button data-action="next" data-icon="right" title="下一页"></button>
+      <label><input type="number" id="jump" aria-label="跳转到页" min="1"> / <span id="total"></span></label>
+      <button data-action="minus" data-icon="minus" title="缩小"></button><button data-action="resetZoom" title="重置缩放" id="zoom"></button><button data-action="plus" data-icon="plus" title="放大"></button>
+    </div>
+  </section>
+  <dialog id="dialog"></dialog>
+  <input id="files" type="file" accept=".cbz,.zip,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif" multiple hidden>
+  <input id="folder" type="file" webkitdirectory multiple hidden>
+  <input id="single" type="file" webkitdirectory multiple hidden>
+  <div id="drop" hidden>松开即可导入当前画廊库</div>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
